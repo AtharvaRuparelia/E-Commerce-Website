@@ -108,7 +108,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
         ? 'bg-[#1F1914] border-amber-600/40 text-amber-50' 
         : 'bg-white/95 border-amber-500/50 text-stone-900 shadow-md backdrop-blur-md'
     }`}>
-      <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 lg:px-6">
+      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6">
         <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[80px] py-1">
           {/* Brand Logo */}
           <div
