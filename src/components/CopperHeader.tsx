@@ -134,7 +134,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
           }`}>
             <button
               onClick={() => onSelectView('home')}
-              className={`px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-5 lg:px-7 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap ${
                 activeView === 'home'
                   ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                   : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
@@ -145,7 +145,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
 
             <button
               onClick={() => onSelectView('about')}
-              className={`px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-5 lg:px-7 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap ${
                 activeView === 'about'
                   ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                   : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
@@ -159,14 +159,14 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 onMouseEnter={() => setDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-5 lg:px-7 py-2 rounded-full text-sm font-bold transition-all whitespace-nowrap ${
                   activeView === 'catalog'
                     ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                     : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
                 }`}
               >
                 <span>Products</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {/* Products Floating Dropdown Menu */}
