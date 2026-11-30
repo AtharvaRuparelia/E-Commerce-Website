@@ -110,127 +110,130 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
     }`}>
       <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6">
         <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[80px] py-1">
-          {/* Brand Logo */}
-          <div
-            onClick={() => onSelectView('home')}
-            className="flex items-center cursor-pointer group shrink-0"
-            title="Bhavna Pooja Center - Home"
-          >
-            <div className={`flex items-center transition-transform group-hover:scale-[1.02] ${
-              isDarkMode ? 'bg-white rounded-lg px-1 py-0.5 shadow-sm border border-amber-400/30' : ''
-            }`}>
-              <img
-                src="/bpc-logo.png"
-                alt="Bhavna Pooja Center"
-                className="h-12 sm:h-14 md:h-16 lg:h-18 w-auto max-w-[220px] sm:max-w-[280px] md:max-w-[360px] lg:max-w-[420px] object-contain"
-              />
-            </div>
-            <span className="sr-only">BHAVNA POOJA CENTER - Authentic Copper Yantras & Ritual Essentials</span>
-          </div>
-
-          {/* Desktop Navigation Bar */}
-          <nav className={`hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full border ${
-            isDarkMode ? 'bg-stone-900/80 border-stone-800' : 'bg-amber-50 border-amber-200 shadow-inner'
-          }`}>
-            <button
+          {/* Left Block: Brand Logo & Desktop Navigation */}
+          <div className="flex items-center gap-3 sm:gap-5 lg:gap-7 shrink-0">
+            {/* Brand Logo */}
+            <div
               onClick={() => onSelectView('home')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                activeView === 'home'
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
-                  : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
-              }`}
+              className="flex items-center cursor-pointer group shrink-0"
+              title="Bhavna Pooja Center - Home"
             >
-              Home
-            </button>
+              <div className={`flex items-center transition-transform group-hover:scale-[1.02] ${
+                isDarkMode ? 'bg-white rounded-lg px-1 py-0.5 shadow-sm border border-amber-400/30' : ''
+              }`}>
+                <img
+                  src="/bpc-logo.png"
+                  alt="Bhavna Pooja Center"
+                  className="w-[180px] sm:w-[220px] md:w-[250px] lg:w-[280px] h-auto max-h-[70px] sm:max-h-[76px] object-contain shrink-0"
+                />
+              </div>
+              <span className="sr-only">BHAVNA POOJA CENTER - Authentic Copper Yantras & Ritual Essentials</span>
+            </div>
 
-            <button
-              onClick={() => onSelectView('about')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                activeView === 'about'
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
-                  : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
-              }`}
-            >
-              About Us
-            </button>
-
-            {/* Products Dropdown Button */}
-            <div className="relative" ref={dropdownRef}>
+            {/* Desktop Navigation Bar */}
+            <nav className={`hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full border ${
+              isDarkMode ? 'bg-stone-900/80 border-stone-800' : 'bg-amber-50 border-amber-200 shadow-inner'
+            }`}>
               <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                onMouseEnter={() => setDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
-                  activeView === 'catalog'
+                onClick={() => onSelectView('home')}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                  activeView === 'home'
                     ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                     : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
                 }`}
               >
-                <span>Products</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                Home
               </button>
 
-              {/* Products Floating Dropdown Menu */}
-              {dropdownOpen && (
-                <div
-                  onMouseLeave={() => setDropdownOpen(false)}
-                  className={`absolute left-0 mt-2 w-72 rounded-2xl shadow-2xl p-3 z-50 animate-fadeIn space-y-3 border ${
-                    isDarkMode ? 'bg-stone-900 border-amber-600/40 text-stone-100' : 'bg-white border-amber-300 text-stone-900'
+              <button
+                onClick={() => onSelectView('about')}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                  activeView === 'about'
+                    ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
+                    : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
+                }`}
+              >
+                About Us
+              </button>
+
+              {/* Products Dropdown Button */}
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  onMouseEnter={() => setDropdownOpen(true)}
+                  className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    activeView === 'catalog'
+                      ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
+                      : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
                   }`}
                 >
-                  <button
-                    onClick={() => handleCategoryClick('All')}
-                    className={`w-full text-left p-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors border-b ${
-                      isDarkMode ? 'hover:bg-stone-800 text-amber-300 border-stone-800' : 'hover:bg-amber-50 text-amber-800 border-amber-100'
+                  <span>Products</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Products Floating Dropdown Menu */}
+                {dropdownOpen && (
+                  <div
+                    onMouseLeave={() => setDropdownOpen(false)}
+                    className={`absolute left-0 mt-2 w-72 rounded-2xl shadow-2xl p-3 z-50 animate-fadeIn space-y-3 border ${
+                      isDarkMode ? 'bg-stone-900 border-amber-600/40 text-stone-100' : 'bg-white border-amber-300 text-stone-900'
                     }`}
                   >
-                    <span>Browse All Products</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Section 1: Copper Yantra */}
-                  <div className="space-y-1">
                     <button
-                      onClick={() => handleCategoryClick('Copper Yantra')}
-                      className={`w-full text-left p-2 rounded-xl font-serif font-bold text-xs flex items-center gap-2 transition-colors border ${
-                        isDarkMode ? 'hover:bg-amber-950/60 text-amber-200 border-amber-600/20' : 'hover:bg-amber-100/70 text-amber-900 border-amber-300/40'
+                      onClick={() => handleCategoryClick('All')}
+                      className={`w-full text-left p-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors border-b ${
+                        isDarkMode ? 'hover:bg-stone-800 text-amber-300 border-stone-800' : 'hover:bg-amber-50 text-amber-800 border-amber-100'
                       }`}
                     >
-                      <Sparkles className="w-4 h-4 text-amber-500" />
-                      <span>Copper Yantra</span>
+                      <span>Browse All Products</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </button>
-                  </div>
 
-                  {/* Section 2: Pooja Products with Sub-Categories */}
-                  <div className={`space-y-1 pt-1 border-t ${isDarkMode ? 'border-stone-800' : 'border-amber-100'}`}>
-                    <div
-                      onClick={() => handleCategoryClick('Pooja Products', 'All')}
-                      className={`p-2 text-xs font-bold flex items-center gap-2 cursor-pointer rounded-xl ${
-                        isDarkMode ? 'text-amber-300 hover:bg-stone-800' : 'text-amber-800 hover:bg-amber-50'
-                      }`}
-                    >
-                      <Package className="w-4 h-4 text-amber-500" />
-                      <span>Pooja Products</span>
+                    {/* Section 1: Copper Yantra */}
+                    <div className="space-y-1">
+                      <button
+                        onClick={() => handleCategoryClick('Copper Yantra')}
+                        className={`w-full text-left p-2 rounded-xl font-serif font-bold text-xs flex items-center gap-2 transition-colors border ${
+                          isDarkMode ? 'hover:bg-amber-950/60 text-amber-200 border-amber-600/20' : 'hover:bg-amber-100/70 text-amber-900 border-amber-300/40'
+                        }`}
+                      >
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <span>Copper Yantra</span>
+                      </button>
                     </div>
 
-                    <div className={`pl-4 space-y-1 border-l-2 ml-3 ${isDarkMode ? 'border-stone-800' : 'border-amber-200'}`}>
-                      {poojaSubCategories.map((subCat) => (
-                        <button
-                          key={subCat}
-                          onClick={() => handleCategoryClick('Pooja Products', subCat)}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-medium flex items-center justify-between transition-colors ${
-                            isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-900 hover:bg-amber-100'
-                          }`}
-                        >
-                          <span>{subCat}</span>
-                          <ChevronRight className="w-3 h-3 text-stone-400" />
-                        </button>
-                      ))}
+                    {/* Section 2: Pooja Products with Sub-Categories */}
+                    <div className={`space-y-1 pt-1 border-t ${isDarkMode ? 'border-stone-800' : 'border-amber-100'}`}>
+                      <div
+                        onClick={() => handleCategoryClick('Pooja Products', 'All')}
+                        className={`p-2 text-xs font-bold flex items-center gap-2 cursor-pointer rounded-xl ${
+                          isDarkMode ? 'text-amber-300 hover:bg-stone-800' : 'text-amber-800 hover:bg-amber-50'
+                        }`}
+                      >
+                        <Package className="w-4 h-4 text-amber-500" />
+                        <span>Pooja Products</span>
+                      </div>
+
+                      <div className={`pl-4 space-y-1 border-l-2 ml-3 ${isDarkMode ? 'border-stone-800' : 'border-amber-200'}`}>
+                        {poojaSubCategories.map((subCat) => (
+                          <button
+                            key={subCat}
+                            onClick={() => handleCategoryClick('Pooja Products', subCat)}
+                            className={`w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-medium flex items-center justify-between transition-colors ${
+                              isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-900 hover:bg-amber-100'
+                            }`}
+                          >
+                            <span>{subCat}</span>
+                            <ChevronRight className="w-3 h-3 text-stone-400" />
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </nav>
+                )}
+              </div>
+            </nav>
+          </div>
 
           {/* Right Section: Search Bar, Dark/Light Mode Toggle, Cart & Login */}
           <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
