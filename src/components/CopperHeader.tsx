@@ -129,12 +129,12 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
           </div>
 
           {/* Desktop Navigation Bar */}
-          <nav className={`hidden md:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 rounded-full border shrink-0 ${
+          <nav className={`hidden md:flex items-center gap-2.5 lg:gap-4 px-4 lg:px-6 py-2 rounded-full border shrink-0 ${
             isDarkMode ? 'bg-stone-900/80 border-stone-800' : 'bg-amber-50 border-amber-200 shadow-inner'
           }`}>
             <button
               onClick={() => onSelectView('home')}
-              className={`px-3 lg:px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                 activeView === 'home'
                   ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                   : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
@@ -145,7 +145,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
 
             <button
               onClick={() => onSelectView('about')}
-              className={`px-3 lg:px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                 activeView === 'about'
                   ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                   : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
@@ -159,7 +159,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 onMouseEnter={() => setDropdownOpen(true)}
-                className={`flex items-center gap-1.5 px-3 lg:px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-5 lg:px-7 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                   activeView === 'catalog'
                     ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white font-bold shadow-md'
                     : isDarkMode ? 'text-stone-300 hover:text-amber-300 hover:bg-stone-800' : 'text-stone-700 hover:text-amber-800 hover:bg-amber-100'
