@@ -108,8 +108,8 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
         ? 'bg-[#1F1914] border-amber-600/40 text-amber-50' 
         : 'bg-white/95 border-amber-500/50 text-stone-900 shadow-md backdrop-blur-md'
     }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[76px] py-1">
+      <div className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 lg:px-6">
+        <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[80px] py-1">
           {/* Brand Logo */}
           <div
             onClick={() => onSelectView('home')}
@@ -122,7 +122,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               <img
                 src="/bpc-logo.png"
                 alt="Bhavna Pooja Center"
-                className="h-11 sm:h-13 md:h-16 lg:h-17 w-auto max-w-[170px] sm:max-w-[240px] md:max-w-[300px] lg:max-w-[340px] object-contain"
+                className="h-12 sm:h-14 md:h-16 lg:h-18 w-auto max-w-[220px] sm:max-w-[280px] md:max-w-[360px] lg:max-w-[420px] object-contain"
               />
             </div>
             <span className="sr-only">BHAVNA POOJA CENTER - Authentic Copper Yantras & Ritual Essentials</span>
