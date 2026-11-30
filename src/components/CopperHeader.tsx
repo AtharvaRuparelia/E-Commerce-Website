@@ -108,8 +108,8 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
         ? 'bg-[#1F1914] border-amber-600/40 text-amber-50' 
         : 'bg-white/95 border-amber-500/50 text-stone-900 shadow-md backdrop-blur-md'
     }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[76px] py-1">
+      <div className="w-full max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 md:gap-5 lg:gap-7 min-h-[64px] sm:min-h-[72px] md:min-h-[76px] py-1">
           {/* Brand Logo */}
           <div
             onClick={() => onSelectView('home')}
@@ -122,14 +122,14 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               <img
                 src="/bpc-logo.png"
                 alt="Bhavna Pooja Center"
-                className="w-[180px] sm:w-[210px] md:w-[230px] lg:w-[245px] h-auto max-h-[66px] sm:max-h-[70px] object-contain shrink-0"
+                className="w-[170px] sm:w-[190px] md:w-[210px] lg:w-[230px] h-auto max-h-[66px] sm:max-h-[70px] object-contain shrink-0"
               />
             </div>
             <span className="sr-only">BHAVNA POOJA CENTER - Authentic Copper Yantras & Ritual Essentials</span>
           </div>
 
           {/* Desktop Navigation Bar */}
-          <nav className={`hidden md:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 rounded-full border ${
+          <nav className={`hidden md:flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 rounded-full border shrink-0 ${
             isDarkMode ? 'bg-stone-900/80 border-stone-800' : 'bg-amber-50 border-amber-200 shadow-inner'
           }`}>
             <button
@@ -233,9 +233,9 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
           </nav>
 
           {/* Right Section: Search Bar, Dark/Light Mode Toggle, Cart & Login */}
-          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
             {/* Search Bar Before Cart */}
-            <form onSubmit={handleSearchSubmit} className="relative hidden md:block">
+            <form onSubmit={handleSearchSubmit} className="relative hidden md:block shrink-0">
               <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-stone-400" />
               <input
                 type="text"
@@ -245,7 +245,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
                   if (onSearch) onSearch(e.target.value);
                 }}
                 placeholder="Search products..."
-                className={`border rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-amber-500 w-36 sm:w-44 transition-all font-medium ${
+                className={`border rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-amber-500 w-32 sm:w-36 lg:w-40 xl:w-48 transition-all font-medium ${
                   isDarkMode 
                     ? 'bg-stone-900 border-stone-800 text-stone-200 placeholder-stone-500' 
                     : 'bg-stone-100 border-amber-200 text-stone-900 placeholder-stone-400'
