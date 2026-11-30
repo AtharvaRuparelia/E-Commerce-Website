@@ -110,23 +110,22 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Brand Logo & Name */}
+          {/* Brand Logo */}
           <div
             onClick={() => onSelectView('home')}
-            className="flex items-center gap-2 sm:gap-3 cursor-pointer group shrink-0"
+            className="flex items-center cursor-pointer group shrink-0 py-1"
+            title="Bhavna Pooja Center - Home"
           >
-            <div>
-              <div className="flex items-center gap-2">
-                <span className={`font-serif text-sm sm:text-base md:text-lg font-bold tracking-wide transition-colors ${
-                  isDarkMode ? 'text-amber-200 group-hover:text-amber-400' : 'text-amber-800 group-hover:text-amber-600'
-                }`}>
-                  BHAVNA POOJA CENTER
-                </span>
-              </div>
-              <p className={`text-[9px] sm:text-[10px] tracking-wider truncate max-w-[160px] sm:max-w-none ${isDarkMode ? 'text-stone-400' : 'text-stone-600'}`}>
-                Authentic Copper Yantras & Ritual Essentials
-              </p>
+            <div className={`flex items-center transition-transform group-hover:scale-[1.02] ${
+              isDarkMode ? 'bg-white rounded-xl px-2 py-0.5 shadow-md border border-amber-400/30' : ''
+            }`}>
+              <img
+                src="/bpc-logo.png"
+                alt="Bhavna Pooja Center"
+                className="h-10 sm:h-12 md:h-14 w-auto max-w-[140px] sm:max-w-[180px] md:max-w-[220px] object-contain"
+              />
             </div>
+            <span className="sr-only">BHAVNA POOJA CENTER - Authentic Copper Yantras & Ritual Essentials</span>
           </div>
 
           {/* Desktop Navigation Bar */}
