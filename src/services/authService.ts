@@ -15,6 +15,7 @@ export interface RegisteredAccount {
   phone?: string;
   age?: number;
   gender?: string;
+  address?: string;
   createdAt: number;
 }
 
@@ -135,6 +136,7 @@ export const loginUser = async (email: string, pass: string): Promise<UserProfil
     phone: match.phone,
     age: match.age,
     gender: match.gender,
+    address: match.address,
     createdAt: match.createdAt
   };
 
@@ -194,12 +196,78 @@ export const socialLoginUser = async (
     phone: match.phone,
     age: match.age,
     gender: match.gender,
+    address: match.address,
     createdAt: match.createdAt
   };
 
   localStorage.setItem(AUTH_USER_KEY, JSON.stringify(profile));
   window.dispatchEvent(new Event('trustforge_auth_changed'));
   return profile;
+};
+
+export interface ProfileUpdatePayload {
+  name: string;
+  email?: string;
+  phone?: string;
+  age?: number;
+  gender?: string;
+  address?: string;
+}
+
+export const updateUserProfile = async (
+  updates: ProfileUpdatePayload
+): Promise<UserProfile> => {
+  const current = getCurrentLocalProfile();
+  if (!current) {
+    throw new Error('You must be signed in to update your profile.');
+  }
+
+  const cleanName = updates.name.trim();
+  if (!cleanName) {
+    throw new Error('Full Name cannot be empty.');
+  }
+
+  const cleanEmail = (updates.email ?? current.email).trim().toLowerCase();
+  if (!cleanEmail) {
+    throw new Error('Email ID cannot be empty.');
+  }
+
+  const accounts = getRegisteredAccounts();
+  const conflict = accounts.find(
+    (a) => a.email.toLowerCase() === cleanEmail && a.id !== current.id
+  );
+  if (conflict) {
+    throw new Error('Another account already uses this email address.');
+  }
+
+  const updatedProfile: UserProfile = {
+    ...current,
+    name: cleanName,
+    email: cleanEmail,
+    phone: updates.phone?.trim() || undefined,
+    age: updates.age,
+    gender: updates.gender?.trim() || undefined,
+    address: updates.address?.trim() || undefined
+  };
+
+  const updatedAccounts = accounts.map((acc) =>
+    acc.id === current.id
+      ? {
+          ...acc,
+          name: updatedProfile.name,
+          email: updatedProfile.email,
+          phone: updatedProfile.phone,
+          age: updatedProfile.age,
+          gender: updatedProfile.gender,
+          address: updatedProfile.address
+        }
+      : acc
+  );
+  saveRegisteredAccounts(updatedAccounts);
+
+  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(updatedProfile));
+  window.dispatchEvent(new Event('trustforge_auth_changed'));
+  return updatedProfile;
 };
 
 export const logoutUser = async (): Promise<void> => {

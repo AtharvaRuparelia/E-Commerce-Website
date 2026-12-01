@@ -12,10 +12,14 @@ import {
   Mail,
   Phone,
   Calendar,
-  ShoppingBag
+  ShoppingBag,
+  Pencil,
+  Save,
+  X
 } from 'lucide-react';
 import { Order, OrderStatus } from '../../types';
 import { listenToStudentOrders } from '../../services/orderService';
+import { updateUserProfile } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 import { InvoiceModal } from '../../components/InvoiceModal';
 
@@ -30,10 +34,73 @@ export const OrderTrackingScreen: React.FC<OrderTrackingScreenProps> = ({
   onBackToMenu,
   isDarkMode = false
 }) => {
-  const { firebaseUser, profile } = useAuth();
+  const { firebaseUser, profile, refreshProfile } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+
+  // Edit Profile State
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editAge, setEditAge] = useState('');
+  const [editGender, setEditGender] = useState('');
+  const [editAddress, setEditAddress] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [profileSuccess, setProfileSuccess] = useState('');
+
+  const startEditingProfile = () => {
+    setEditName(profile?.name || '');
+    setEditEmail(profile?.email || firebaseUser?.email || '');
+    setEditPhone(profile?.phone || '');
+    setEditAge(profile?.age ? String(profile.age) : '');
+    setEditGender(profile?.gender || '');
+    setEditAddress(profile?.address || '');
+    setProfileError('');
+    setProfileSuccess('');
+    setIsEditingProfile(true);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileError('');
+    setProfileSuccess('');
+
+    if (!editName.trim() || !editEmail.trim()) {
+      setProfileError('Full Name and Email ID are required.');
+      return;
+    }
+
+    let parsedAge: number | undefined;
+    if (editAge.trim()) {
+      parsedAge = Number(editAge);
+      if (Number.isNaN(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+        setProfileError('Please enter a valid age between 1 and 120.');
+        return;
+      }
+    }
+
+    setSavingProfile(true);
+    try {
+      await updateUserProfile({
+        name: editName,
+        email: editEmail,
+        phone: editPhone,
+        age: parsedAge,
+        gender: editGender,
+        address: editAddress
+      });
+      refreshProfile();
+      setIsEditingProfile(false);
+      setProfileSuccess('Profile updated successfully!');
+    } catch (err: any) {
+      setProfileError(err.message || 'Failed to update profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   useEffect(() => {
     const unsub = listenToStudentOrders(firebaseUser?.uid || 'guest-user', (fetchedOrders) => {
@@ -133,77 +200,202 @@ export const OrderTrackingScreen: React.FC<OrderTrackingScreenProps> = ({
                 </h1>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <User className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-500">Full Name</span>
-                <span className="font-bold text-stone-900 text-sm">{profile?.name || '—'}</span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <Mail className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <span className="block text-[11px] font-semibold text-stone-500">Email ID / Apple ID</span>
-                <span className="font-bold text-stone-900 text-sm font-mono break-all">
-                  {profile?.email || firebaseUser?.email || '—'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <Phone className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-500">Phone No</span>
-                <span className="font-bold text-stone-900 text-sm font-mono">
-                  {profile?.phone || 'Not provided'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <Calendar className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-500">Age</span>
-                <span className="font-bold text-stone-900 text-sm">
-                  {profile?.age ? `${profile.age} years` : 'Not provided'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-500">Gender</span>
-                <span className="font-bold text-stone-900 text-sm">
-                  {profile?.gender || 'Not provided'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
-              <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                <span className="block text-[11px] font-semibold text-stone-500">Member Since</span>
-                <span className="font-bold text-stone-900 text-sm">
-                  {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : '—'}
-                </span>
-              </div>
-            </div>
-
-            {profile?.address && (
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 sm:col-span-2 lg:col-span-3">
-                <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-[11px] font-semibold text-stone-500">Saved Address</span>
-                  <span className="font-bold text-stone-900 text-sm">{profile.address}</span>
-                </div>
-              </div>
+            {profile && !isEditingProfile && (
+              <button
+                type="button"
+                onClick={startEditingProfile}
+                className="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border transition-colors shadow-sm bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5 text-amber-700" />
+                <span>Edit Profile</span>
+              </button>
             )}
           </div>
+
+          {profileSuccess && (
+            <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 p-3 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{profileSuccess}</span>
+            </div>
+          )}
+
+          {profileError && (
+            <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs font-semibold">
+              {profileError}
+            </div>
+          )}
+
+          {isEditingProfile ? (
+            <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Full Name</label>
+                  <input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder="Enter full name"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Email ID / Apple ID</label>
+                  <input
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    placeholder="Enter email ID"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Phone No</label>
+                  <input
+                    type="tel"
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="Enter phone number"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Age</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={editAge}
+                    onChange={(e) => setEditAge(e.target.value)}
+                    placeholder="Enter age"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Gender</label>
+                  <select
+                    value={editGender}
+                    onChange={(e) => setEditGender(e.target.value)}
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                  >
+                    <option value="">Not specified</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Saved Address</label>
+                  <input
+                    type="text"
+                    value={editAddress}
+                    onChange={(e) => setEditAddress(e.target.value)}
+                    placeholder="Enter delivery address"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditingProfile(false);
+                    setProfileError('');
+                  }}
+                  className="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Cancel</span>
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold shadow flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{savingProfile ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <User className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-500">Full Name</span>
+                  <span className="font-bold text-stone-900 text-sm">{profile?.name || '—'}</span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <Mail className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-semibold text-stone-500">Email ID / Apple ID</span>
+                  <span className="font-bold text-stone-900 text-sm font-mono break-all">
+                    {profile?.email || firebaseUser?.email || '—'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <Phone className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-500">Phone No</span>
+                  <span className="font-bold text-stone-900 text-sm font-mono">
+                    {profile?.phone || 'Not provided'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <Calendar className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-500">Age</span>
+                  <span className="font-bold text-stone-900 text-sm">
+                    {profile?.age ? `${profile.age} years` : 'Not provided'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-500">Gender</span>
+                  <span className="font-bold text-stone-900 text-sm">
+                    {profile?.gender || 'Not provided'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-stone-500">Member Since</span>
+                  <span className="font-bold text-stone-900 text-sm">
+                    {profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString() : '—'}
+                  </span>
+                </div>
+              </div>
+
+              {profile?.address && (
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 sm:col-span-2 lg:col-span-3">
+                  <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block text-[11px] font-semibold text-stone-500">Saved Address</span>
+                    <span className="font-bold text-stone-900 text-sm">{profile.address}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* 2. Orders Section (Shown After User Details) */}
