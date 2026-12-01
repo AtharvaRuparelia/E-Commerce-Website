@@ -292,12 +292,12 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   onClick={() => onSelectView('tracking')}
-                  className={`hidden sm:flex items-center gap-1.5 border px-3 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-sm ${
+                  className={`flex items-center gap-1.5 border px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-sm ${
                     isDarkMode
                       ? 'bg-stone-900 text-amber-200 border-stone-800 hover:text-amber-400'
                       : 'bg-white hover:bg-amber-50 text-amber-900 border-amber-300'
                   }`}
-                  title="My Orders & Tracking"
+                  title="My Profile & Orders"
                 >
                   <User className={`w-3.5 h-3.5 ${isDarkMode ? 'text-amber-400' : 'text-amber-600'}`} />
                   <span className="truncate max-w-[80px]">
@@ -441,7 +441,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
             </button>
           )}
 
-          {/* My Orders shortcut in mobile menu if logged in */}
+          {/* My Profile & Orders shortcut in mobile menu if logged in */}
           {firebaseUser && (
             <button
               onClick={() => {
@@ -453,7 +453,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
               }`}
             >
               <User className="w-4 h-4 text-amber-500" />
-              <span>My Orders & Live Tracking</span>
+              <span>My Profile & Orders</span>
             </button>
           )}
 
