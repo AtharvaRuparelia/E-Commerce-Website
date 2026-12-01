@@ -1,7 +1,61 @@
 import React, { useState, useEffect } from 'react';
-import { loginUser, registerUser } from '../services/authService';
+import { loginUser, registerUser, socialLoginUser, SocialProvider } from '../services/authService';
 import { UserRole, UserProfile } from '../types';
-import { User, UserPlus, X, Lock, KeyRound, Factory, CheckCircle2 } from 'lucide-react';
+import { User, UserPlus, X, Lock, KeyRound, Factory, CheckCircle2, ArrowLeft } from 'lucide-react';
+
+const GoogleIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+    />
+  </svg>
+);
+
+const FacebookIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+    <path
+      fill="#1877F2"
+      d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"
+    />
+  </svg>
+);
+
+const AppleIcon = () => (
+  <svg viewBox="0 0 24 24" className="w-5 h-5 fill-stone-900" aria-hidden="true">
+    <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z" />
+  </svg>
+);
+
+const SOCIAL_DEFAULTS: Record<SocialProvider, { label: string; defaultName: string; defaultEmail: string }> = {
+  google: {
+    label: 'Google',
+    defaultName: 'Atharva Ruparelia',
+    defaultEmail: 'atharva.ruparelia@gmail.com'
+  },
+  facebook: {
+    label: 'Facebook',
+    defaultName: 'Bhavna Customer',
+    defaultEmail: 'bhavna.customer@facebook.com'
+  },
+  apple: {
+    label: 'Apple',
+    defaultName: 'Bhavna Member',
+    defaultEmail: 'member@icloud.com'
+  }
+};
 
 interface BiteJoyAuthModalProps {
   isOpen: boolean;
@@ -27,10 +81,16 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Social sign-in prompt state
+  const [socialProvider, setSocialProvider] = useState<SocialProvider | null>(null);
+  const [socialName, setSocialName] = useState('');
+  const [socialEmail, setSocialEmail] = useState('');
+
   useEffect(() => {
     if (isOpen) {
       const registerMode = initialMode === 'signup';
       setIsRegister(registerMode);
+      setSocialProvider(null);
       setError('');
       if (registerMode) {
         setActiveRole('customer');
@@ -49,6 +109,35 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
   }, [isOpen, initialMode]);
 
   if (!isOpen) return null;
+
+  const handleOpenSocial = (provider: SocialProvider) => {
+    const preset = SOCIAL_DEFAULTS[provider];
+    setSocialProvider(provider);
+    setSocialName(preset.defaultName);
+    setSocialEmail(preset.defaultEmail);
+    setError('');
+  };
+
+  const handleSocialSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!socialProvider) return;
+    setError('');
+    if (!socialEmail.trim() || !socialName.trim()) {
+      setError(`Please enter your ${SOCIAL_DEFAULTS[socialProvider].label} name and email.`);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const loggedProfile = await socialLoginUser(socialProvider, socialName, socialEmail);
+      onSuccess(loggedProfile);
+      onClose();
+    } catch (err: any) {
+      setError(err.message || 'Social sign-in failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleModeSwitch = (registerMode: boolean) => {
     setIsRegister(registerMode);
@@ -164,180 +253,302 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
           </p>
         </div>
 
-        {/* Role Selector Tabs (Customer vs Admin) */}
-        {!isRegister && (
-          <div className="bg-stone-100 p-1.5 rounded-2xl border border-stone-200 grid grid-cols-2 gap-1.5">
+        {/* Social Provider Quick Sign-In Sub-View */}
+        {socialProvider ? (
+          <form onSubmit={handleSocialSubmit} className="space-y-4 text-xs">
             <button
               type="button"
-              onClick={() => handleRoleSelect('customer')}
-              className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                activeRole === 'customer'
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
-                  : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
-              }`}
+              onClick={() => {
+                setSocialProvider(null);
+                setError('');
+              }}
+              className="inline-flex items-center gap-1.5 text-amber-700 hover:text-amber-900 font-bold"
             >
-              <User className="w-4 h-4" />
-              <span>Customer Login</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to {isRegister ? 'Sign Up' : 'Login'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleRoleSelect('admin')}
-              className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-                activeRole === 'admin'
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
-                  : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
-              }`}
-            >
-              <Factory className="w-4 h-4" />
-              <span>Admin Login</span>
-            </button>
-          </div>
-        )}
 
-        {error && (
-          <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs text-center font-medium shadow-sm">
-            {error}
-          </div>
-        )}
+            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+              <div className="w-10 h-10 rounded-xl bg-white border border-amber-200 flex items-center justify-center shadow-sm shrink-0">
+                {socialProvider === 'google' && <GoogleIcon />}
+                {socialProvider === 'facebook' && <FacebookIcon />}
+                {socialProvider === 'apple' && <AppleIcon />}
+              </div>
+              <div>
+                <h4 className="font-bold text-stone-900 text-sm">
+                  Continue with {SOCIAL_DEFAULTS[socialProvider].label}
+                </h4>
+                <p className="text-[11px] text-stone-600">
+                  Confirm your {SOCIAL_DEFAULTS[socialProvider].label} profile to sign in instantly
+                </p>
+              </div>
+            </div>
 
-        {/* Form Inputs */}
-        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-          {isRegister && (
+            {error && (
+              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs text-center font-medium shadow-sm">
+                {error}
+              </div>
+            )}
+
             <div className="space-y-1">
-              <label className="font-semibold text-stone-700 block">Name</label>
+              <label className="font-semibold text-stone-700 block">Account Name</label>
               <input
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your full name"
+                value={socialName}
+                onChange={(e) => setSocialName(e.target.value)}
+                placeholder="Your full name"
                 className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
                 required
               />
             </div>
-          )}
 
-          <div className="space-y-1">
-            <label className="font-semibold text-stone-700 block">
-              {isRegister ? 'Email ID' : activeRole === 'admin' ? 'Admin Email Address' : 'Customer Email Address'}
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={isRegister ? 'you@example.com' : activeRole === 'admin' ? 'admin@bhavnapooja.com' : 'customer@bhavnapooja.com'}
-              className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
-              required
-            />
-          </div>
+            <div className="space-y-1">
+              <label className="font-semibold text-stone-700 block">
+                {SOCIAL_DEFAULTS[socialProvider].label} Email ID
+              </label>
+              <input
+                type="email"
+                value={socialEmail}
+                onChange={(e) => setSocialEmail(e.target.value)}
+                placeholder={SOCIAL_DEFAULTS[socialProvider].defaultEmail}
+                className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                required
+              />
+            </div>
 
-          {isRegister && (
-            <>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>
+                {loading
+                  ? 'Signing In...'
+                  : `Sign In with ${SOCIAL_DEFAULTS[socialProvider].label}`}
+              </span>
+            </button>
+          </form>
+        ) : (
+          <>
+            {/* Role Selector Tabs (Customer vs Admin) */}
+            {!isRegister && (
+              <div className="bg-stone-100 p-1.5 rounded-2xl border border-stone-200 grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleRoleSelect('customer')}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                    activeRole === 'customer'
+                      ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
+                  }`}
+                >
+                  <User className="w-4 h-4" />
+                  <span>Customer Login</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRoleSelect('admin')}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                    activeRole === 'admin'
+                      ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
+                      : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
+                  }`}
+                >
+                  <Factory className="w-4 h-4" />
+                  <span>Admin Login</span>
+                </button>
+              </div>
+            )}
+
+            {error && (
+              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs text-center font-medium shadow-sm">
+                {error}
+              </div>
+            )}
+
+            {/* Form Inputs */}
+            <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+              {isRegister && (
+                <div className="space-y-1">
+                  <label className="font-semibold text-stone-700 block">Name</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                    required
+                  />
+                </div>
+              )}
+
               <div className="space-y-1">
-                <label className="font-semibold text-stone-700 block">Phone No</label>
+                <label className="font-semibold text-stone-700 block">
+                  {isRegister ? 'Email ID' : activeRole === 'admin' ? 'Admin Email Address' : 'Customer Email Address'}
+                </label>
                 <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="9876543210"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={isRegister ? 'you@example.com' : activeRole === 'admin' ? 'admin@bhavnapooja.com' : 'customer@bhavnapooja.com'}
                   className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-stone-700 block">Age</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={120}
-                    value={age}
-                    onChange={(e) => setAge(e.target.value)}
-                    placeholder="25"
-                    className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
-                    required
-                  />
-                </div>
+              {isRegister && (
+                <>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-stone-700 block">Phone No</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="9876543210"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                      required
+                    />
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-stone-700 block">Gender</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
-                    required
-                  >
-                    <option value="" disabled>Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Age</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={120}
+                        value={age}
+                        onChange={(e) => setAge(e.target.value)}
+                        placeholder="25"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Gender</label>
+                      <select
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value)}
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                        required
+                      >
+                        <option value="" disabled>Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="space-y-1">
+                <label className="font-semibold text-stone-700 block">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                  required
+                />
               </div>
-            </>
-          )}
 
-          <div className="space-y-1">
-            <label className="font-semibold text-stone-700 block">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
-              required
-            />
-          </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isRegister ? <UserPlus className="w-4 h-4" /> : <KeyRound className="w-4 h-4" />}
+                <span>
+                  {loading
+                    ? 'Validating...'
+                    : isRegister
+                    ? 'Create Account'
+                    : `Sign In as ${activeRole.toUpperCase()}`}
+                </span>
+              </button>
+            </form>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
-          >
-            {isRegister ? <UserPlus className="w-4 h-4" /> : <KeyRound className="w-4 h-4" />}
-            <span>
-              {loading
-                ? 'Validating...'
-                : isRegister
-                ? 'Create Account'
-                : `Sign In as ${activeRole.toUpperCase()}`}
-            </span>
-          </button>
-        </form>
+            {/* Social Sign-In Buttons (Google, Facebook, Apple) */}
+            <div className="space-y-2.5 pt-1">
+              <div className="relative flex items-center justify-center">
+                <div className="border-t border-stone-200 w-full" />
+                <span className="bg-white px-3 text-[11px] font-semibold text-stone-500 whitespace-nowrap">
+                  or continue with
+                </span>
+                <div className="border-t border-stone-200 w-full" />
+              </div>
 
-        {/* Registered Credentials Helper Box (Login mode only) */}
-        {!isRegister && (
-          <div className="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200 text-[11px] space-y-1.5 shadow-sm">
-            <div className="flex justify-between items-center text-stone-600">
-              <span className="font-bold text-amber-900 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-                <span>Active {activeRole.toUpperCase()} Credentials:</span>
-              </span>
-              <span className="font-mono text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                Preset Ready
-              </span>
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenSocial('google')}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50/60 hover:border-amber-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  title="Sign in with Google"
+                >
+                  <GoogleIcon />
+                  <span className="text-[11px] font-bold text-stone-700">Google</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenSocial('facebook')}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-blue-50/60 hover:border-blue-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  title="Sign in with Facebook"
+                >
+                  <FacebookIcon />
+                  <span className="text-[11px] font-bold text-stone-700">Facebook</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenSocial('apple')}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 hover:border-stone-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  title="Sign in with Apple"
+                >
+                  <AppleIcon />
+                  <span className="text-[11px] font-bold text-stone-700">Apple</span>
+                </button>
+              </div>
             </div>
-            <p className="font-mono text-stone-700">
-              Email: <strong className="text-amber-900">{email}</strong>
-            </p>
-            <p className="font-mono text-stone-700">
-              Password: <strong className="text-amber-900">{password}</strong>
-            </p>
-          </div>
-        )}
 
-        {/* Switch Between Sign Up & Login */}
-        <div className="text-center pt-1 border-t border-stone-200">
-          <button
-            type="button"
-            onClick={() => handleModeSwitch(!isRegister)}
-            className="text-xs text-amber-700 hover:text-amber-900 hover:underline font-bold"
-          >
-            {isRegister
-              ? 'Already registered? Login here'
-              : 'Need a new account? Sign Up here'}
-          </button>
-        </div>
+            {/* Registered Credentials Helper Box (Login mode only) */}
+            {!isRegister && (
+              <div className="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200 text-[11px] space-y-1.5 shadow-sm">
+                <div className="flex justify-between items-center text-stone-600">
+                  <span className="font-bold text-amber-900 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
+                    <span>Active {activeRole.toUpperCase()} Credentials:</span>
+                  </span>
+                  <span className="font-mono text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+                    Preset Ready
+                  </span>
+                </div>
+                <p className="font-mono text-stone-700">
+                  Email: <strong className="text-amber-900">{email}</strong>
+                </p>
+                <p className="font-mono text-stone-700">
+                  Password: <strong className="text-amber-900">{password}</strong>
+                </p>
+              </div>
+            )}
+
+            {/* Switch Between Sign Up & Login */}
+            <div className="text-center pt-1 border-t border-stone-200">
+              <button
+                type="button"
+                onClick={() => handleModeSwitch(!isRegister)}
+                className="text-xs text-amber-700 hover:text-amber-900 hover:underline font-bold"
+              >
+                {isRegister
+                  ? 'Already registered? Login here'
+                  : 'Need a new account? Sign Up here'}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

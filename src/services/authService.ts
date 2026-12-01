@@ -3,12 +3,15 @@ import { UserProfile, UserRole } from '../types';
 const AUTH_USER_KEY = 'bhavna_auth_session_v2';
 const REGISTERED_USERS_KEY = 'bhavna_registered_users_v2';
 
+export type SocialProvider = 'google' | 'facebook' | 'apple';
+
 export interface RegisteredAccount {
   id: string;
   name: string;
   email: string;
   pass: string;
   role: UserRole;
+  provider?: 'email' | SocialProvider;
   phone?: string;
   age?: number;
   gender?: string;
@@ -128,6 +131,47 @@ export const loginUser = async (email: string, pass: string): Promise<UserProfil
     name: match.name,
     email: match.email,
     role: match.role,
+    provider: match.provider || 'email',
+    phone: match.phone,
+    age: match.age,
+    gender: match.gender,
+    createdAt: match.createdAt
+  };
+
+  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(profile));
+  window.dispatchEvent(new Event('trustforge_auth_changed'));
+  return profile;
+};
+
+export const socialLoginUser = async (
+  provider: SocialProvider,
+  name: string,
+  email: string
+): Promise<UserProfile> => {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = name.trim() || `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
+  const accounts = getRegisteredAccounts();
+
+  let match = accounts.find((a) => a.email.toLowerCase() === cleanEmail);
+  if (!match) {
+    match = {
+      id: `usr-${provider}-${Date.now()}`,
+      name: cleanName,
+      email: cleanEmail,
+      pass: `oauth-${provider}`,
+      role: 'customer',
+      provider,
+      createdAt: Date.now()
+    };
+    saveRegisteredAccounts([...accounts, match]);
+  }
+
+  const profile: UserProfile = {
+    id: match.id,
+    name: match.name,
+    email: match.email,
+    role: match.role,
+    provider,
     phone: match.phone,
     age: match.age,
     gender: match.gender,

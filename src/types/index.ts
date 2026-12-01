@@ -5,6 +5,7 @@ export interface UserProfile {
   name: string;
   email: string;
   role: UserRole;
+  provider?: 'email' | 'google' | 'facebook' | 'apple';
   rollNumber?: string;
   phone?: string;
   age?: number;
