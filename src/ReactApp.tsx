@@ -31,6 +31,7 @@ export const ReactApp: React.FC = () => {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
   const [studentOrders, setStudentOrders] = useState<Order[]>([]);
@@ -131,7 +132,10 @@ export const ReactApp: React.FC = () => {
           setCurrentView('catalog');
         }}
         onOpenCart={() => setCartOpen(true)}
-        onOpenAuth={() => setAuthOpen(true)}
+        onOpenAuth={(mode = 'login') => {
+          setAuthMode(mode);
+          setAuthOpen(true);
+        }}
         hasActiveOrder={Boolean(activeTrackingId)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
@@ -218,13 +222,17 @@ export const ReactApp: React.FC = () => {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         onOrderSuccess={handleOrderSuccess}
-        onRequireAuth={() => setAuthOpen(true)}
+        onRequireAuth={() => {
+          setAuthMode('login');
+          setAuthOpen(true);
+        }}
         isDarkMode={isDarkMode}
       />
 
       {/* Auth Modal */}
       <BiteJoyAuthModal
         isOpen={authOpen}
+        initialMode={authMode}
         onClose={() => setAuthOpen(false)}
         onSuccess={(loggedProfile) => {
           setAuthOpen(false);

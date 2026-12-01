@@ -7,6 +7,8 @@ export interface UserProfile {
   role: UserRole;
   rollNumber?: string;
   phone?: string;
+  age?: number;
+  gender?: string;
   address?: string;
   createdAt: number;
 }

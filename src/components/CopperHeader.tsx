@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   ShoppingBag,
   User,
+  UserPlus,
   Factory,
   Flame,
   Menu as MenuIcon,
@@ -37,7 +38,7 @@ interface CopperHeaderProps {
   onSelectCategory?: (section: MainProductSection, subCat?: PoojaSubCategory) => void;
   onSearch?: (query: string) => void;
   onOpenCart: () => void;
-  onOpenAuth: () => void;
+  onOpenAuth: (mode?: 'login' | 'signup') => void;
   hasActiveOrder?: boolean;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
@@ -345,13 +346,26 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
                 </button>
               </div>
             ) : (
-              <button
-                onClick={onOpenAuth}
-                className="flex items-center gap-1.5 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 py-1.5 rounded-xl transition-colors shadow shrink-0"
-              >
-                <User className="w-3.5 h-3.5" />
-                <span>Login</span>
-              </button>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  onClick={() => onOpenAuth('signup')}
+                  className={`flex items-center gap-1.5 text-xs font-bold border px-2.5 sm:px-3.5 py-1.5 rounded-xl transition-colors shadow-sm whitespace-nowrap shrink-0 ${
+                    isDarkMode
+                      ? 'bg-stone-900 hover:bg-stone-800 text-amber-300 border-amber-600/40'
+                      : 'bg-white hover:bg-amber-50 text-amber-900 border-amber-300'
+                  }`}
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Sign Up</span>
+                </button>
+                <button
+                  onClick={() => onOpenAuth('login')}
+                  className="flex items-center gap-1.5 text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 py-1.5 rounded-xl transition-colors shadow whitespace-nowrap shrink-0"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Login</span>
+                </button>
+              </div>
             )}
 
             {/* Mobile Menu Toggle */}

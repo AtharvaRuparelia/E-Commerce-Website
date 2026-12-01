@@ -10,6 +10,8 @@ export interface RegisteredAccount {
   pass: string;
   role: UserRole;
   phone?: string;
+  age?: number;
+  gender?: string;
   createdAt: number;
 }
 
@@ -62,7 +64,9 @@ export const registerUser = async (
   pass: string,
   role: UserRole = 'customer',
   rollNumber?: string,
-  phone?: string
+  phone?: string,
+  age?: number,
+  gender?: string
 ): Promise<UserProfile> => {
   const cleanEmail = email.trim().toLowerCase();
   const accounts = getRegisteredAccounts();
@@ -83,6 +87,8 @@ export const registerUser = async (
     pass: pass.trim(),
     role: role || 'customer',
     phone: phone?.trim() || '9876543210',
+    age: age,
+    gender: gender?.trim() || undefined,
     createdAt: Date.now()
   };
 
@@ -94,6 +100,8 @@ export const registerUser = async (
     email: newAcc.email,
     role: newAcc.role,
     phone: newAcc.phone,
+    age: newAcc.age,
+    gender: newAcc.gender,
     createdAt: newAcc.createdAt
   };
 
@@ -121,6 +129,8 @@ export const loginUser = async (email: string, pass: string): Promise<UserProfil
     email: match.email,
     role: match.role,
     phone: match.phone,
+    age: match.age,
+    gender: match.gender,
     createdAt: match.createdAt
   };
 
