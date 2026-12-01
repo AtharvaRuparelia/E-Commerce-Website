@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { loginUser, registerUser, socialLoginUser, SocialProvider } from '../services/authService';
 import { UserRole, UserProfile } from '../types';
-import { User, UserPlus, X, Lock, KeyRound, Factory, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { User, UserPlus, X, Lock, KeyRound, Factory, ArrowLeft } from 'lucide-react';
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
@@ -73,11 +73,11 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
   const [isRegister, setIsRegister] = useState(initialMode === 'signup');
   const [activeRole, setActiveRole] = useState<UserRole>('customer');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('customer@bhavnapooja.com');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
-  const [password, setPassword] = useState('Customer@123');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -86,35 +86,33 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
   const [socialName, setSocialName] = useState('');
   const [socialEmail, setSocialEmail] = useState('');
 
+  const clearAllFields = () => {
+    setName('');
+    setEmail('');
+    setPhone('');
+    setAge('');
+    setGender('');
+    setPassword('');
+    setSocialName('');
+    setSocialEmail('');
+    setError('');
+  };
+
   useEffect(() => {
     if (isOpen) {
-      const registerMode = initialMode === 'signup';
-      setIsRegister(registerMode);
+      setIsRegister(initialMode === 'signup');
+      setActiveRole('customer');
       setSocialProvider(null);
-      setError('');
-      if (registerMode) {
-        setActiveRole('customer');
-        setName('');
-        setEmail('');
-        setPhone('');
-        setAge('');
-        setGender('');
-        setPassword('');
-      } else {
-        setActiveRole('customer');
-        setEmail('customer@bhavnapooja.com');
-        setPassword('Customer@123');
-      }
+      clearAllFields();
     }
   }, [isOpen, initialMode]);
 
   if (!isOpen) return null;
 
   const handleOpenSocial = (provider: SocialProvider) => {
-    const preset = SOCIAL_DEFAULTS[provider];
     setSocialProvider(provider);
-    setSocialName(preset.defaultName);
-    setSocialEmail(preset.defaultEmail);
+    setSocialName('');
+    setSocialEmail('');
     setError('');
   };
 
@@ -141,37 +139,14 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
 
   const handleModeSwitch = (registerMode: boolean) => {
     setIsRegister(registerMode);
-    setError('');
-    if (registerMode) {
-      setName('');
-      setEmail('');
-      setPhone('');
-      setAge('');
-      setGender('');
-      setPassword('');
-    } else {
-      if (activeRole === 'admin') {
-        setEmail('admin@bhavnapooja.com');
-        setPassword('Admin@123');
-      } else {
-        setEmail('customer@bhavnapooja.com');
-        setPassword('Customer@123');
-      }
-    }
+    clearAllFields();
   };
 
   const handleRoleSelect = (selectedRole: UserRole) => {
     setActiveRole(selectedRole);
+    setEmail('');
+    setPassword('');
     setError('');
-    if (!isRegister) {
-      if (selectedRole === 'admin') {
-        setEmail('admin@bhavnapooja.com');
-        setPassword('Admin@123');
-      } else {
-        setEmail('customer@bhavnapooja.com');
-        setPassword('Customer@123');
-      }
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -221,32 +196,32 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className="bg-white border-2 border-amber-300 text-stone-900 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative space-y-5"
+        className="bg-white border-2 border-amber-300 text-stone-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-stone-500 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-full transition-colors"
+          className="absolute top-3.5 right-3.5 p-1.5 text-stone-500 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-full transition-colors"
           title="Close Modal"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1">
+        <div className="text-center space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
             <Lock className="w-3 h-3 text-amber-700" />
             <span>{isRegister ? 'New Account Registration' : 'Secure Portal Access'}</span>
           </div>
-          <h3 className="font-serif font-bold text-amber-900 text-2xl">
+          <h3 className="font-serif font-bold text-amber-900 text-xl sm:text-2xl">
             {isRegister ? 'Sign Up for Bhavna Pooja Center' : 'Sign In to Bhavna Pooja Center'}
           </h3>
-          <p className="text-xs text-stone-600">
+          <p className="text-[11px] text-stone-600">
             {isRegister
               ? 'Enter your details below to create your account'
               : 'Select role & enter your credentials below'}
@@ -255,7 +230,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
 
         {/* Social Provider Quick Sign-In Sub-View */}
         {socialProvider ? (
-          <form onSubmit={handleSocialSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSocialSubmit} className="space-y-3 text-xs" autoComplete="off">
             <button
               type="button"
               onClick={() => {
@@ -268,8 +243,8 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
               <span>Back to {isRegister ? 'Sign Up' : 'Login'}</span>
             </button>
 
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
-              <div className="w-10 h-10 rounded-xl bg-white border border-amber-200 flex items-center justify-center shadow-sm shrink-0">
+            <div className="flex items-center gap-3 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <div className="w-9 h-9 rounded-xl bg-white border border-amber-200 flex items-center justify-center shadow-sm shrink-0">
                 {socialProvider === 'google' && <GoogleIcon />}
                 {socialProvider === 'facebook' && <FacebookIcon />}
                 {socialProvider === 'apple' && <AppleIcon />}
@@ -279,13 +254,13 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                   Continue with {SOCIAL_DEFAULTS[socialProvider].label}
                 </h4>
                 <p className="text-[11px] text-stone-600">
-                  Confirm your {SOCIAL_DEFAULTS[socialProvider].label} profile to sign in instantly
+                  Enter your {SOCIAL_DEFAULTS[socialProvider].label} profile details to sign in
                 </p>
               </div>
             </div>
 
             {error && (
-              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs text-center font-medium shadow-sm">
+              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-2.5 rounded-xl text-xs text-center font-medium shadow-sm">
                 {error}
               </div>
             )}
@@ -296,8 +271,9 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                 type="text"
                 value={socialName}
                 onChange={(e) => setSocialName(e.target.value)}
-                placeholder="Your full name"
-                className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                placeholder="Enter your name"
+                autoComplete="off"
+                className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
                 required
               />
             </div>
@@ -310,8 +286,9 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                 type="email"
                 value={socialEmail}
                 onChange={(e) => setSocialEmail(e.target.value)}
-                placeholder={SOCIAL_DEFAULTS[socialProvider].defaultEmail}
-                className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                placeholder={`Enter your ${SOCIAL_DEFAULTS[socialProvider].label} email`}
+                autoComplete="off"
+                className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
                 required
               />
             </div>
@@ -319,7 +296,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>
                 {loading
@@ -332,85 +309,73 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
           <>
             {/* Role Selector Tabs (Customer vs Admin) */}
             {!isRegister && (
-              <div className="bg-stone-100 p-1.5 rounded-2xl border border-stone-200 grid grid-cols-2 gap-1.5">
+              <div className="bg-stone-100 p-1 rounded-2xl border border-stone-200 grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => handleRoleSelect('customer')}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                     activeRole === 'customer'
                       ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
                   }`}
                 >
-                  <User className="w-4 h-4" />
+                  <User className="w-3.5 h-3.5" />
                   <span>Customer Login</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRoleSelect('admin')}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                     activeRole === 'admin'
                       ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md font-black'
                       : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
                   }`}
                 >
-                  <Factory className="w-4 h-4" />
+                  <Factory className="w-3.5 h-3.5" />
                   <span>Admin Login</span>
                 </button>
               </div>
             )}
 
             {error && (
-              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-3 rounded-xl text-xs text-center font-medium shadow-sm">
+              <div className="bg-rose-50 border border-rose-300 text-rose-700 p-2.5 rounded-xl text-xs text-center font-medium shadow-sm">
                 {error}
               </div>
             )}
 
             {/* Form Inputs */}
-            <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
-              {isRegister && (
-                <div className="space-y-1">
-                  <label className="font-semibold text-stone-700 block">Name</label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your full name"
-                    className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
-                    required
-                  />
-                </div>
-              )}
-
-              <div className="space-y-1">
-                <label className="font-semibold text-stone-700 block">
-                  {isRegister ? 'Email ID' : activeRole === 'admin' ? 'Admin Email Address' : 'Customer Email Address'}
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={isRegister ? 'you@example.com' : activeRole === 'admin' ? 'admin@bhavnapooja.com' : 'customer@bhavnapooja.com'}
-                  className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
-                  required
-                />
-              </div>
-
-              {isRegister && (
+            <form onSubmit={handleSubmit} className="space-y-2.5 text-xs" autoComplete="off">
+              {isRegister ? (
                 <>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-stone-700 block">Phone No</label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="9876543210"
-                      className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
-                      required
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Name</label>
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter full name"
+                        autoComplete="off"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Phone No</label>
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="Enter phone number"
+                        autoComplete="off"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                        required
+                      />
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div className="space-y-1">
                       <label className="font-semibold text-stone-700 block">Age</label>
                       <input
@@ -419,8 +384,9 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                         max={120}
                         value={age}
                         onChange={(e) => setAge(e.target.value)}
-                        placeholder="25"
-                        className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                        placeholder="Enter age"
+                        autoComplete="off"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
                         required
                       />
                     </div>
@@ -430,7 +396,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
-                        className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
                         required
                       >
                         <option value="" disabled>Select gender</option>
@@ -440,25 +406,71 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                       </select>
                     </div>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Email ID</label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Enter email ID"
+                        autoComplete="off"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-stone-700 block">Password</label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Create password"
+                        autoComplete="new-password"
+                        className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                        required
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-stone-700 block">
+                      {activeRole === 'admin' ? 'Admin Email Address' : 'Customer Email Address'}
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email ID"
+                      autoComplete="off"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-stone-700 block">Password</label>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      autoComplete="new-password"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2.5 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                      required
+                    />
+                  </div>
                 </>
               )}
-
-              <div className="space-y-1">
-                <label className="font-semibold text-stone-700 block">Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-stone-50 border border-stone-300 rounded-xl p-3 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
-                  required
-                />
-              </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-xs flex items-center justify-center gap-2 cursor-pointer mt-1"
               >
                 {isRegister ? <UserPlus className="w-4 h-4" /> : <KeyRound className="w-4 h-4" />}
                 <span>
@@ -472,7 +484,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
             </form>
 
             {/* Social Sign-In Buttons (Google, Facebook, Apple) */}
-            <div className="space-y-2.5 pt-1">
+            <div className="space-y-2 pt-0.5">
               <div className="relative flex items-center justify-center">
                 <div className="border-t border-stone-200 w-full" />
                 <span className="bg-white px-3 text-[11px] font-semibold text-stone-500 whitespace-nowrap">
@@ -485,7 +497,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenSocial('google')}
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50/60 hover:border-amber-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50/60 hover:border-amber-400 transition-all shadow-sm cursor-pointer active:scale-95"
                   title="Sign in with Google"
                 >
                   <GoogleIcon />
@@ -495,7 +507,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenSocial('facebook')}
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-blue-50/60 hover:border-blue-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-blue-50/60 hover:border-blue-400 transition-all shadow-sm cursor-pointer active:scale-95"
                   title="Sign in with Facebook"
                 >
                   <FacebookIcon />
@@ -505,7 +517,7 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenSocial('apple')}
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 hover:border-stone-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 hover:border-stone-400 transition-all shadow-sm cursor-pointer active:scale-95"
                   title="Sign in with Apple"
                 >
                   <AppleIcon />
@@ -514,29 +526,8 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
               </div>
             </div>
 
-            {/* Registered Credentials Helper Box (Login mode only) */}
-            {!isRegister && (
-              <div className="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200 text-[11px] space-y-1.5 shadow-sm">
-                <div className="flex justify-between items-center text-stone-600">
-                  <span className="font-bold text-amber-900 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-                    <span>Active {activeRole.toUpperCase()} Credentials:</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                    Preset Ready
-                  </span>
-                </div>
-                <p className="font-mono text-stone-700">
-                  Email: <strong className="text-amber-900">{email}</strong>
-                </p>
-                <p className="font-mono text-stone-700">
-                  Password: <strong className="text-amber-900">{password}</strong>
-                </p>
-              </div>
-            )}
-
             {/* Switch Between Sign Up & Login */}
-            <div className="text-center pt-1 border-t border-stone-200">
+            <div className="text-center pt-2 border-t border-stone-200">
               <button
                 type="button"
                 onClick={() => handleModeSwitch(!isRegister)}
