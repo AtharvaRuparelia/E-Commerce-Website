@@ -169,11 +169,11 @@ export const ReactApp: React.FC = () => {
         {/* Floating AI Chatbot Button */}
         <button
           onClick={() => setAiChatOpen(true)}
-          className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white p-3 sm:p-3.5 rounded-full shadow-2xl border-2 border-amber-300/80 flex items-center gap-2 group transition-all hover:scale-105 active:scale-95"
+          className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white p-3 sm:p-3.5 rounded-full shadow-2xl border-2 border-amber-300/80 flex items-center group transition-all hover:scale-105 active:scale-95"
           title="Open AI Yantra Advisor"
         >
-          <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap text-xs font-bold pr-1">
+          <Bot className="w-5 h-5 sm:w-6 sm:h-6 text-white shrink-0" />
+          <span className="max-w-0 opacity-0 overflow-hidden group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-2 group-hover:pr-1 transition-all duration-300 ease-in-out whitespace-nowrap text-xs font-bold">
             Ask AI Yantra Advisor
           </span>
         </button>
@@ -181,11 +181,11 @@ export const ReactApp: React.FC = () => {
         {/* Floating WhatsApp Button (Below AI Chatbot) */}
         <button
           onClick={openWhatsApp}
-          className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 sm:p-3.5 rounded-full shadow-2xl border-2 border-white/80 flex items-center gap-2 group transition-all hover:scale-105 active:scale-95"
+          className="bg-[#25D366] hover:bg-[#20ba5a] text-white p-3 sm:p-3.5 rounded-full shadow-2xl border-2 border-white/80 flex items-center group transition-all hover:scale-105 active:scale-95"
           title="Chat on WhatsApp"
         >
-          <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 ease-in-out whitespace-nowrap text-xs font-bold pr-1">
+          <WhatsAppIcon className="w-5 h-5 sm:w-6 sm:h-6 fill-white shrink-0" />
+          <span className="max-w-0 opacity-0 overflow-hidden group-hover:max-w-xs group-hover:opacity-100 group-hover:ml-2 group-hover:pr-1 transition-all duration-300 ease-in-out whitespace-nowrap text-xs font-bold">
             Chat on WhatsApp
           </span>
         </button>
