@@ -255,16 +255,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 </button>
               </div>
 
-              {/* View Cart Notification */}
+              {/* Buy Now Button after adding to cart */}
               {currentCartQty > 0 && onOpenCart && (
                 <button
                   onClick={() => {
                     onClose();
                     onOpenCart();
                   }}
-                  className="w-full text-center text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline py-1"
+                  className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer"
                 >
-                  View Cart ({currentCartQty} items already in cart) ➔
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Buy Now ({currentCartQty} in cart)</span>
                 </button>
               )}
             </div>

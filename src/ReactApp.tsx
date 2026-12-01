@@ -105,6 +105,7 @@ export const ReactApp: React.FC = () => {
           setSelectedPoojaSubCategory(subCat || 'All');
           setCurrentView('catalog');
         }}
+        searchValue={headerSearch}
         onSearch={(query) => {
           setHeaderSearch(query);
           setSelectedSection('All');
@@ -130,6 +131,7 @@ export const ReactApp: React.FC = () => {
             initialSection={selectedSection}
             initialPoojaSubCategory={selectedPoojaSubCategory}
             initialSearchQuery={headerSearch}
+            onSearchChange={setHeaderSearch}
             isDarkMode={false}
           />
         )}

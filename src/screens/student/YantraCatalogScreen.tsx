@@ -30,6 +30,7 @@ interface YantraCatalogScreenProps {
   initialSection?: MainProductSection;
   initialPoojaSubCategory?: PoojaSubCategory;
   initialSearchQuery?: string;
+  onSearchChange?: (query: string) => void;
   isDarkMode?: boolean;
 }
 
@@ -40,6 +41,7 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
   initialSection = 'All',
   initialPoojaSubCategory = 'All',
   initialSearchQuery = '',
+  onSearchChange,
   isDarkMode = false
 }) => {
   const { items: cartItems, addItem, updateQuantity } = useCart();
@@ -94,31 +96,59 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
     const normalizeText = (val: string) =>
       val.toLowerCase().replace(/aggarbatti/g, 'agarbatti').trim();
 
+    const extractWords = (val: string) =>
+      normalizeText(val)
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean);
+
     const normQuery = normalizeText(searchQuery);
     const searchTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+
+    const matchesPrimaryWordPrefix = (item: MenuItem): boolean => {
+      if (searchTokens.length === 0) return true;
+      const primaryWords = [
+        ...extractWords(item.name),
+        ...extractWords(item.category),
+        ...extractWords(item.section || ''),
+        ...extractWords(item.dimensionsInches || ''),
+        ...extractWords(item.badge || '')
+      ];
+      return searchTokens.every((tok) =>
+        primaryWords.some((w) => w.startsWith(tok))
+      );
+    };
+
+    const matchesPrimarySubstring = (item: MenuItem): boolean => {
+      if (searchTokens.length === 0) return true;
+      const primaryStr = normalizeText(
+        `${item.name} ${item.category} ${item.section || ''} ${item.dimensionsInches || ''} ${item.badge || ''}`
+      );
+      return searchTokens.every((tok) => primaryStr.includes(tok));
+    };
+
+    const matchesDescriptionFallback = (item: MenuItem): boolean => {
+      if (searchTokens.length === 0) return true;
+      const fullStr = normalizeText(
+        `${item.name} ${item.category} ${item.section || ''} ${item.dimensionsInches || ''} ${item.badge || ''} ${item.description}`
+      );
+      return searchTokens.every((tok) => fullStr.includes(tok));
+    };
 
     const getMatchScore = (item: MenuItem): number => {
       if (searchTokens.length === 0) return 1;
       const nameNorm = normalizeText(item.name);
       const catNorm = normalizeText(item.category);
-      const secNorm = normalizeText(item.section || '');
-      const descNorm = normalizeText(item.description);
-      const dimNorm = normalizeText(item.dimensionsInches || '');
-      const badgeNorm = normalizeText(item.badge || '');
-      const combined = `${nameNorm} ${catNorm} ${secNorm} ${dimNorm} ${badgeNorm} ${descNorm}`;
-
-      if (!searchTokens.every((tok) => combined.includes(tok))) {
-        return 0;
-      }
-
-      if (nameNorm === normQuery) return 5;
-      if (nameNorm.startsWith(normQuery)) return 4;
-      if (nameNorm.includes(normQuery)) return 3;
-      if (searchTokens.every((tok) => `${nameNorm} ${catNorm}`.includes(tok))) return 2;
+      if (nameNorm === normQuery) return 6;
+      if (nameNorm.startsWith(normQuery)) return 5;
+      if (nameNorm.includes(normQuery)) return 4;
+      const nameWords = extractWords(item.name);
+      if (searchTokens.every((tok) => nameWords.some((w) => w.startsWith(tok)))) return 3;
+      const catWords = extractWords(`${item.name} ${catNorm}`);
+      if (searchTokens.every((tok) => catWords.some((w) => w.startsWith(tok)))) return 2;
       return 1;
     };
 
-    return menuItems.filter((item) => {
+    const baseFiltered = menuItems.filter((item) => {
       // Main Section Filter (Copper Yantra vs Pooja Products)
       if (selectedSection !== 'All') {
         const itemSection = item.section || (item.category.includes('Yantra') ? 'Copper Yantra' : 'Pooja Products');
@@ -133,9 +163,6 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
           return false;
         }
       }
-
-      // Keyword Search (normalized + multi-token)
-      if (getMatchScore(item) === 0) return false;
 
       // Price Filter
       if (item.price > maxPrice) return false;
@@ -154,7 +181,22 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
       }
 
       return true;
-    }).sort((a, b) => {
+    });
+
+    let searched = baseFiltered;
+    if (searchTokens.length > 0) {
+      const primaryWordMatches = baseFiltered.filter(matchesPrimaryWordPrefix);
+      if (primaryWordMatches.length > 0) {
+        searched = primaryWordMatches;
+      } else {
+        const primarySubMatches = baseFiltered.filter(matchesPrimarySubstring);
+        searched = primarySubMatches.length > 0
+          ? primarySubMatches
+          : baseFiltered.filter(matchesDescriptionFallback);
+      }
+    }
+
+    return [...searched].sort((a, b) => {
       if (sortBy === 'price-asc') return a.price - b.price;
       if (sortBy === 'price-desc') return b.price - a.price;
       if (sortBy === 'stock') return (b.stockCountRemaining || 0) - (a.stockCountRemaining || 0);
@@ -277,6 +319,7 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
                 <button
                   onClick={() => {
                     setSearchQuery('');
+                    if (onSearchChange) onSearchChange('');
                     setSelectedSection('All');
                     setSelectedPoojaSubCategory('All');
                     setSelectedWeight('All');
@@ -297,7 +340,10 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (onSearchChange) onSearchChange(e.target.value);
+                    }}
                     placeholder="Search Shree Yantra, Agarbatti..."
                     className="w-full rounded-xl pl-9 pr-3 py-2 text-xs border bg-stone-50 border-amber-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-500 dark:bg-stone-950 dark:border-stone-800 dark:text-stone-200 dark:placeholder-stone-600"
                   />
@@ -499,68 +545,81 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
                         </div>
 
                         {/* Price & Action */}
-                        <div className="pt-2 border-t border-amber-200/60 dark:border-stone-800/60 flex items-center justify-between">
-                          <div onClick={() => setSelectedProduct(item)} className="cursor-pointer">
-                            <span className="text-[10px] text-stone-400 block">Price</span>
-                            <span className="text-lg font-black text-amber-600 dark:text-amber-400 font-mono">
-                              ₹{item.price.toLocaleString()}
-                            </span>
+                        <div className="pt-2 border-t border-amber-200/60 dark:border-stone-800/60 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div onClick={() => setSelectedProduct(item)} className="cursor-pointer">
+                              <span className="text-[10px] text-stone-400 block">Price</span>
+                              <span className="text-lg font-black text-amber-600 dark:text-amber-400 font-mono">
+                                ₹{item.price.toLocaleString()}
+                              </span>
+                            </div>
+
+                            {(() => {
+                              const cartEntry = cartItems.find((ci) => ci.menuItem.id === item.id);
+                              const qtyInCart = cartEntry ? cartEntry.quantity : 0;
+
+                              if (qtyInCart > 0) {
+                                return (
+                                  <div className="flex items-center gap-1.5 bg-stone-100 dark:bg-stone-950 border border-amber-500/50 rounded-xl p-1 shadow">
+                                    <button
+                                      onClick={() => updateQuantity(item.id, qtyInCart - 1)}
+                                      className="w-7 h-7 bg-stone-200 dark:bg-stone-900 text-stone-900 dark:text-amber-300 font-bold rounded-lg flex items-center justify-center transition-colors active:scale-90 text-sm"
+                                      title="Decrease quantity"
+                                    >
+                                      <Minus className="w-3.5 h-3.5" />
+                                    </button>
+                                    <span className="font-mono font-black text-amber-700 dark:text-amber-300 px-2 text-xs">
+                                      {qtyInCart}
+                                    </span>
+                                    <button
+                                      onClick={() => updateQuantity(item.id, qtyInCart + 1)}
+                                      className="w-7 h-7 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg flex items-center justify-center transition-colors active:scale-90 text-sm"
+                                      title="Increase quantity"
+                                    >
+                                      <Plus className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <button
+                                  onClick={() => handleAddToCart(item)}
+                                  disabled={isOutOfStock}
+                                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow cursor-pointer ${
+                                    addedNoticeId === item.id
+                                      ? 'bg-emerald-600 text-white'
+                                      : isOutOfStock
+                                      ? 'bg-stone-300 text-stone-500 dark:bg-stone-800 dark:text-stone-600 cursor-not-allowed'
+                                      : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white active:scale-95'
+                                  }`}
+                                >
+                                  {addedNoticeId === item.id ? (
+                                    <>
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      <span>Added</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ShoppingBag className="w-3.5 h-3.5" />
+                                      <span>Add to Cart</span>
+                                    </>
+                                  )}
+                                </button>
+                              );
+                            })()}
                           </div>
 
-                          {(() => {
-                            const cartEntry = cartItems.find((ci) => ci.menuItem.id === item.id);
-                            const qtyInCart = cartEntry ? cartEntry.quantity : 0;
-
-                            if (qtyInCart > 0) {
-                              return (
-                                <div className="flex items-center gap-1.5 bg-stone-100 dark:bg-stone-950 border border-amber-500/50 rounded-xl p-1 shadow">
-                                  <button
-                                    onClick={() => updateQuantity(item.id, qtyInCart - 1)}
-                                    className="w-7 h-7 bg-stone-200 dark:bg-stone-900 text-stone-900 dark:text-amber-300 font-bold rounded-lg flex items-center justify-center transition-colors active:scale-90 text-sm"
-                                    title="Decrease quantity"
-                                  >
-                                    <Minus className="w-3.5 h-3.5" />
-                                  </button>
-                                  <span className="font-mono font-black text-amber-700 dark:text-amber-300 px-2 text-xs">
-                                    {qtyInCart}
-                                  </span>
-                                  <button
-                                    onClick={() => updateQuantity(item.id, qtyInCart + 1)}
-                                    className="w-7 h-7 bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold rounded-lg flex items-center justify-center transition-colors active:scale-90 text-sm"
-                                    title="Increase quantity"
-                                  >
-                                    <Plus className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              );
-                            }
-
-                            return (
-                              <button
-                                onClick={() => handleAddToCart(item)}
-                                disabled={isOutOfStock}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow ${
-                                  addedNoticeId === item.id
-                                    ? 'bg-emerald-600 text-white'
-                                    : isOutOfStock
-                                    ? 'bg-stone-300 text-stone-500 dark:bg-stone-800 dark:text-stone-600 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white active:scale-95'
-                                }`}
-                              >
-                                {addedNoticeId === item.id ? (
-                                  <>
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                    <span>Added</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ShoppingBag className="w-3.5 h-3.5" />
-                                    <span>Add to Cart</span>
-                                  </>
-                                )}
-                              </button>
-                            );
-                          })()}
+                          {cartItems.some((ci) => ci.menuItem.id === item.id) && (
+                            <button
+                              type="button"
+                              onClick={onOpenCart}
+                              className="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-all active:scale-95 cursor-pointer"
+                            >
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              <span>Buy Now</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>

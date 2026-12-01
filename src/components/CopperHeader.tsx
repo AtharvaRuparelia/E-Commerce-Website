@@ -35,6 +35,7 @@ interface CopperHeaderProps {
   activeView: ActiveAppView;
   onSelectView: (view: ActiveAppView) => void;
   onSelectCategory?: (section: MainProductSection, subCat?: PoojaSubCategory) => void;
+  searchValue?: string;
   onSearch?: (query: string) => void;
   onOpenCart: () => void;
   onOpenAuth: (mode?: 'login' | 'signup') => void;
@@ -46,6 +47,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
   activeView,
   onSelectView,
   onSelectCategory,
+  searchValue,
   onSearch,
   onOpenCart,
   onOpenAuth,
@@ -56,8 +58,14 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
   const { itemCount } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(searchValue || '');
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (searchValue !== undefined) {
+      setSearchQuery(searchValue);
+    }
+  }, [searchValue]);
 
   const isAdmin = profile?.role === 'admin';
 
@@ -85,6 +93,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setMobileMenuOpen(false);
     if (onSearch) {
       onSearch(searchQuery);
     } else {
