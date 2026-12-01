@@ -145,20 +145,39 @@ export const loginUser = async (email: string, pass: string): Promise<UserProfil
 
 export const socialLoginUser = async (
   provider: SocialProvider,
-  name: string,
-  email: string
+  identifier: string,
+  pass: string
 ): Promise<UserProfile> => {
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = name.trim() || `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
-  const accounts = getRegisteredAccounts();
+  const cleanEmail = identifier.trim().toLowerCase();
+  const cleanPass = pass.trim();
 
+  if (!cleanEmail || !cleanPass) {
+    throw new Error('Please enter both your ID/email and password.');
+  }
+
+  const rawLocal = cleanEmail.split('@')[0] || provider;
+  const derivedName = rawLocal
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ') || `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`;
+
+  const accounts = getRegisteredAccounts();
   let match = accounts.find((a) => a.email.toLowerCase() === cleanEmail);
-  if (!match) {
+
+  if (match) {
+    if (match.pass.startsWith('oauth-')) {
+      match = { ...match, pass: cleanPass, provider };
+      saveRegisteredAccounts(accounts.map((a) => (a.id === match!.id ? match! : a)));
+    } else if (match.pass !== cleanPass) {
+      throw new Error('Invalid password for this account. Please try again.');
+    }
+  } else {
     match = {
       id: `usr-${provider}-${Date.now()}`,
-      name: cleanName,
+      name: derivedName,
       email: cleanEmail,
-      pass: `oauth-${provider}`,
+      pass: cleanPass,
       role: 'customer',
       provider,
       createdAt: Date.now()

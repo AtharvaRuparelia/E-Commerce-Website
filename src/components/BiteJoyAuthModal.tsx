@@ -83,8 +83,8 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
 
   // Social sign-in prompt state
   const [socialProvider, setSocialProvider] = useState<SocialProvider | null>(null);
-  const [socialName, setSocialName] = useState('');
   const [socialEmail, setSocialEmail] = useState('');
+  const [socialPassword, setSocialPassword] = useState('');
 
   const clearAllFields = () => {
     setName('');
@@ -93,8 +93,8 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
     setAge('');
     setGender('');
     setPassword('');
-    setSocialName('');
     setSocialEmail('');
+    setSocialPassword('');
     setError('');
   };
 
@@ -111,8 +111,8 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
 
   const handleOpenSocial = (provider: SocialProvider) => {
     setSocialProvider(provider);
-    setSocialName('');
     setSocialEmail('');
+    setSocialPassword('');
     setError('');
   };
 
@@ -120,14 +120,15 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
     e.preventDefault();
     if (!socialProvider) return;
     setError('');
-    if (!socialEmail.trim() || !socialName.trim()) {
-      setError(`Please enter your ${SOCIAL_DEFAULTS[socialProvider].label} name and email.`);
+    const idLabel = socialProvider === 'apple' ? 'Apple ID' : 'Email ID';
+    if (!socialEmail.trim() || !socialPassword.trim()) {
+      setError(`Please enter your ${idLabel} and Password.`);
       return;
     }
 
     setLoading(true);
     try {
-      const loggedProfile = await socialLoginUser(socialProvider, socialName, socialEmail);
+      const loggedProfile = await socialLoginUser(socialProvider, socialEmail, socialPassword);
       onSuccess(loggedProfile);
       onClose();
     } catch (err: any) {
@@ -266,28 +267,28 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
             )}
 
             <div className="space-y-1">
-              <label className="font-semibold text-stone-700 block">Account Name</label>
-              <input
-                type="text"
-                value={socialName}
-                onChange={(e) => setSocialName(e.target.value)}
-                placeholder="Enter your name"
-                autoComplete="off"
-                className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500"
-                required
-              />
-            </div>
-
-            <div className="space-y-1">
               <label className="font-semibold text-stone-700 block">
-                {SOCIAL_DEFAULTS[socialProvider].label} Email ID
+                {socialProvider === 'apple' ? 'Apple ID' : 'Email ID'}
               </label>
               <input
                 type="email"
                 value={socialEmail}
                 onChange={(e) => setSocialEmail(e.target.value)}
-                placeholder={`Enter your ${SOCIAL_DEFAULTS[socialProvider].label} email`}
+                placeholder={socialProvider === 'apple' ? 'Enter your Apple ID' : 'Enter your email ID'}
                 autoComplete="off"
+                className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-stone-700 block">Password</label>
+              <input
+                type="password"
+                value={socialPassword}
+                onChange={(e) => setSocialPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="new-password"
                 className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white focus:ring-1 focus:ring-amber-500 font-mono"
                 required
               />
