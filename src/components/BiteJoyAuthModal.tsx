@@ -484,48 +484,50 @@ export const BiteJoyAuthModal: React.FC<BiteJoyAuthModalProps> = ({
               </button>
             </form>
 
-            {/* Social Sign-In Buttons (Google, Facebook, Apple) */}
-            <div className="space-y-2 pt-0.5">
-              <div className="relative flex items-center justify-center">
-                <div className="border-t border-stone-200 w-full" />
-                <span className="bg-white px-3 text-[11px] font-semibold text-stone-500 whitespace-nowrap">
-                  or continue with
-                </span>
-                <div className="border-t border-stone-200 w-full" />
+            {/* Social Sign-In Buttons (Google, Facebook, Apple) - Sign Up & Customer Login only */}
+            {(isRegister || activeRole === 'customer') && (
+              <div className="space-y-2 pt-0.5">
+                <div className="relative flex items-center justify-center">
+                  <div className="border-t border-stone-200 w-full" />
+                  <span className="bg-white px-3 text-[11px] font-semibold text-stone-500 whitespace-nowrap">
+                    or continue with
+                  </span>
+                  <div className="border-t border-stone-200 w-full" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSocial('google')}
+                    className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50/60 hover:border-amber-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                    title="Sign in with Google"
+                  >
+                    <GoogleIcon />
+                    <span className="text-[11px] font-bold text-stone-700">Google</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSocial('facebook')}
+                    className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-blue-50/60 hover:border-blue-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                    title="Sign in with Facebook"
+                  >
+                    <FacebookIcon />
+                    <span className="text-[11px] font-bold text-stone-700">Facebook</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenSocial('apple')}
+                    className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 hover:border-stone-400 transition-all shadow-sm cursor-pointer active:scale-95"
+                    title="Sign in with Apple"
+                  >
+                    <AppleIcon />
+                    <span className="text-[11px] font-bold text-stone-700">Apple</span>
+                  </button>
+                </div>
               </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleOpenSocial('google')}
-                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50/60 hover:border-amber-400 transition-all shadow-sm cursor-pointer active:scale-95"
-                  title="Sign in with Google"
-                >
-                  <GoogleIcon />
-                  <span className="text-[11px] font-bold text-stone-700">Google</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenSocial('facebook')}
-                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-blue-50/60 hover:border-blue-400 transition-all shadow-sm cursor-pointer active:scale-95"
-                  title="Sign in with Facebook"
-                >
-                  <FacebookIcon />
-                  <span className="text-[11px] font-bold text-stone-700">Facebook</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenSocial('apple')}
-                  className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 hover:border-stone-400 transition-all shadow-sm cursor-pointer active:scale-95"
-                  title="Sign in with Apple"
-                >
-                  <AppleIcon />
-                  <span className="text-[11px] font-bold text-stone-700">Apple</span>
-                </button>
-              </div>
-            </div>
+            )}
 
             {/* Switch Between Sign Up & Login */}
             <div className="text-center pt-2 border-t border-stone-200">
