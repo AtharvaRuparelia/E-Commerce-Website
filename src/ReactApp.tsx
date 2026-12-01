@@ -29,7 +29,6 @@ export const ReactApp: React.FC = () => {
   const [headerSearch, setHeaderSearch] = useState<string>('');
 
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [aiChatOpen, setAiChatOpen] = useState(false);
@@ -101,15 +100,18 @@ export const ReactApp: React.FC = () => {
           }
         }}
         onSelectCategory={(sec, subCat) => {
+          setHeaderSearch('');
           setSelectedSection(sec);
           setSelectedPoojaSubCategory(subCat || 'All');
           setCurrentView('catalog');
         }}
         onSearch={(query) => {
           setHeaderSearch(query);
+          setSelectedSection('All');
+          setSelectedPoojaSubCategory('All');
           setCurrentView('catalog');
         }}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenCart={() => setCurrentView('cart')}
         onOpenAuth={(mode = 'login') => {
           setAuthMode(mode);
           setAuthOpen(true);
@@ -124,10 +126,24 @@ export const ReactApp: React.FC = () => {
           <YantraCatalogScreen
             menuItems={menuItems}
             loading={loading}
-            onOpenCart={() => setCartOpen(true)}
+            onOpenCart={() => setCurrentView('cart')}
             initialSection={selectedSection}
             initialPoojaSubCategory={selectedPoojaSubCategory}
             initialSearchQuery={headerSearch}
+            isDarkMode={false}
+          />
+        )}
+
+        {currentView === 'cart' && (
+          <BiteJoyCartDrawer
+            isOpen={true}
+            onClose={() => setCurrentView('catalog')}
+            onGoHome={() => setCurrentView('home')}
+            onOrderSuccess={handleOrderSuccess}
+            onRequireAuth={() => {
+              setAuthMode('login');
+              setAuthOpen(true);
+            }}
             isDarkMode={false}
           />
         )}
@@ -141,12 +157,13 @@ export const ReactApp: React.FC = () => {
             currentView={currentView}
             onSelectView={setCurrentView}
             onSelectCategory={(sec, subCat) => {
+              setHeaderSearch('');
               setSelectedSection(sec);
               setSelectedPoojaSubCategory(subCat || 'All');
               setCurrentView('catalog');
             }}
             featuredItems={menuItems}
-            onOpenCart={() => setCartOpen(true)}
+            onOpenCart={() => setCurrentView('cart')}
             onOpenAiChat={() => setAiChatOpen(true)}
           />
         )}
@@ -194,18 +211,6 @@ export const ReactApp: React.FC = () => {
       {/* AI Assistant Chatbot Modal */}
       <AIChatbotModal isOpen={aiChatOpen} onClose={() => setAiChatOpen(false)} />
 
-      {/* Cart Tray Modal */}
-      <BiteJoyCartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        onOrderSuccess={handleOrderSuccess}
-        onRequireAuth={() => {
-          setAuthMode('login');
-          setAuthOpen(true);
-        }}
-        isDarkMode={false}
-      />
-
       {/* Auth Modal */}
       <BiteJoyAuthModal
         isOpen={authOpen}
@@ -215,11 +220,10 @@ export const ReactApp: React.FC = () => {
           setAuthOpen(false);
           if (loggedProfile.role === 'admin') {
             setCurrentView('admin');
+          } else if (cartItems.length > 0) {
+            setCurrentView('cart');
           } else {
             setCurrentView('catalog');
-            if (cartItems.length > 0) {
-              setCartOpen(true);
-            }
           }
         }}
       />

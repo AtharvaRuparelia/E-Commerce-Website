@@ -21,6 +21,7 @@ import { MainProductSection, PoojaSubCategory } from '../types';
 export type ActiveAppView =
   | 'home'
   | 'catalog'
+  | 'cart'
   | 'about'
   | 'services'
   | 'portfolio'
@@ -74,6 +75,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
   const handleCategoryClick = (section: MainProductSection, subCat: PoojaSubCategory = 'All') => {
     setDropdownOpen(false);
     setMobileMenuOpen(false);
+    setSearchQuery('');
     if (onSelectCategory) {
       onSelectCategory(section, subCat);
     } else {
@@ -268,18 +270,18 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
             <button
               onClick={onOpenCart}
               className={`flex items-center gap-1.5 sm:gap-2 border p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold transition-colors relative ${
-                isDarkMode 
-                  ? 'bg-stone-900 hover:bg-stone-800 text-amber-300 border-stone-800' 
+                activeView === 'cart'
+                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white border-amber-600 shadow-md'
                   : 'bg-white hover:bg-amber-50 text-amber-900 border-amber-300 shadow-sm'
               }`}
               title="View Shopping Cart"
             >
-              <ShoppingBag className="w-4 h-4 text-amber-500" />
+              <ShoppingBag className={`w-4 h-4 ${activeView === 'cart' ? 'text-white' : 'text-amber-500'}`} />
               <span className="hidden sm:inline">Cart</span>
               {itemCount > 0 && (
                 <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full border ${
-                  isDarkMode
-                    ? 'bg-amber-500 text-stone-950 border-stone-950'
+                  activeView === 'cart'
+                    ? 'bg-white text-amber-800 border-white'
                     : 'bg-amber-500 text-white border-amber-600'
                 }`}>
                   {itemCount}

@@ -57,6 +57,13 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
 
   useEffect(() => {
     setSearchQuery(initialSearchQuery);
+    if (initialSearchQuery.trim().length > 0) {
+      setSelectedSection('All');
+      setSelectedPoojaSubCategory('All');
+      setSelectedWeight('All');
+      setSelectedDimension('All');
+      setMaxPrice(5000);
+    }
   }, [initialSearchQuery]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selectedWeight, setSelectedWeight] = useState<string>('All');
@@ -84,6 +91,33 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
 
   // Filter & Sort Logic
   const filteredItems = useMemo(() => {
+    const normalizeText = (val: string) =>
+      val.toLowerCase().replace(/aggarbatti/g, 'agarbatti').trim();
+
+    const normQuery = normalizeText(searchQuery);
+    const searchTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+
+    const getMatchScore = (item: MenuItem): number => {
+      if (searchTokens.length === 0) return 1;
+      const nameNorm = normalizeText(item.name);
+      const catNorm = normalizeText(item.category);
+      const secNorm = normalizeText(item.section || '');
+      const descNorm = normalizeText(item.description);
+      const dimNorm = normalizeText(item.dimensionsInches || '');
+      const badgeNorm = normalizeText(item.badge || '');
+      const combined = `${nameNorm} ${catNorm} ${secNorm} ${dimNorm} ${badgeNorm} ${descNorm}`;
+
+      if (!searchTokens.every((tok) => combined.includes(tok))) {
+        return 0;
+      }
+
+      if (nameNorm === normQuery) return 5;
+      if (nameNorm.startsWith(normQuery)) return 4;
+      if (nameNorm.includes(normQuery)) return 3;
+      if (searchTokens.every((tok) => `${nameNorm} ${catNorm}`.includes(tok))) return 2;
+      return 1;
+    };
+
     return menuItems.filter((item) => {
       // Main Section Filter (Copper Yantra vs Pooja Products)
       if (selectedSection !== 'All') {
@@ -100,13 +134,8 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
         }
       }
 
-      // Keyword Search
-      const matchesSearch =
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category.toLowerCase().includes(searchQuery.toLowerCase());
-
-      if (!matchesSearch) return false;
+      // Keyword Search (normalized + multi-token)
+      if (getMatchScore(item) === 0) return false;
 
       // Price Filter
       if (item.price > maxPrice) return false;
@@ -129,6 +158,9 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
       if (sortBy === 'price-asc') return a.price - b.price;
       if (sortBy === 'price-desc') return b.price - a.price;
       if (sortBy === 'stock') return (b.stockCountRemaining || 0) - (a.stockCountRemaining || 0);
+      if (searchTokens.length > 0) {
+        return getMatchScore(b) - getMatchScore(a);
+      }
       return 0;
     });
   }, [
