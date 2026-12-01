@@ -116,9 +116,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
             className="flex items-center cursor-pointer group shrink-0"
             title="Bhavna Pooja Center - Home"
           >
-            <div className={`flex items-center transition-transform group-hover:scale-[1.02] ${
-              isDarkMode ? 'bg-white rounded-lg px-1 py-0.5 shadow-sm border border-amber-400/30' : ''
-            }`}>
+            <div className="flex items-center transition-transform group-hover:scale-[1.02]">
               <img
                 src="/bpc-logo.png"
                 alt="Bhavna Pooja Center"
