@@ -12,9 +12,7 @@ import {
   Package,
   Layers,
   ChevronRight,
-  Search,
-  Sun,
-  Moon
+  Search
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -41,7 +39,6 @@ interface CopperHeaderProps {
   onOpenAuth: (mode?: 'login' | 'signup') => void;
   hasActiveOrder?: boolean;
   isDarkMode?: boolean;
-  onToggleDarkMode?: () => void;
 }
 
 export const CopperHeader: React.FC<CopperHeaderProps> = ({
@@ -52,8 +49,7 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
   onOpenCart,
   onOpenAuth,
   hasActiveOrder = false,
-  isDarkMode = true,
-  onToggleDarkMode
+  isDarkMode = false
 }) => {
   const { firebaseUser, profile, logout } = useAuth();
   const { itemCount } = useCart();
@@ -251,31 +247,6 @@ export const CopperHeader: React.FC<CopperHeaderProps> = ({
                 }`}
               />
             </form>
-
-            {/* Dark Mode / Light Mode Toggle Button */}
-            {onToggleDarkMode && (
-              <button
-                onClick={onToggleDarkMode}
-                className={`flex items-center gap-1.5 border p-2 sm:px-3 sm:py-1.5 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm ${
-                  isDarkMode
-                    ? 'bg-stone-900 border-stone-800 text-amber-300 hover:text-amber-200'
-                    : 'bg-amber-100 border-amber-300 text-stone-900 hover:bg-amber-200'
-                }`}
-                title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              >
-                {isDarkMode ? (
-                  <>
-                    <Sun className="w-4 h-4 text-amber-400" />
-                    <span className="hidden sm:inline text-[11px]">Light Mode</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 text-amber-800" />
-                    <span className="hidden sm:inline text-[11px]">Dark Mode</span>
-                  </>
-                )}
-              </button>
-            )}
 
             {/* Admin Shortcut for Admins */}
             {isAdmin && (

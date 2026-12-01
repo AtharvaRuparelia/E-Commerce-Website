@@ -40,7 +40,7 @@ export const YantraCatalogScreen: React.FC<YantraCatalogScreenProps> = ({
   initialSection = 'All',
   initialPoojaSubCategory = 'All',
   initialSearchQuery = '',
-  isDarkMode = true
+  isDarkMode = false
 }) => {
   const { items: cartItems, addItem, updateQuantity } = useCart();
 

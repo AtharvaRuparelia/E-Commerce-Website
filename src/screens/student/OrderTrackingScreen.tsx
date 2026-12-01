@@ -25,7 +25,7 @@ interface OrderTrackingScreenProps {
 export const OrderTrackingScreen: React.FC<OrderTrackingScreenProps> = ({
   orderId,
   onBackToMenu,
-  isDarkMode = true
+  isDarkMode = false
 }) => {
   const { firebaseUser } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);

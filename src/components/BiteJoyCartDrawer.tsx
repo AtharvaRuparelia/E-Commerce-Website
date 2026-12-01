@@ -31,7 +31,7 @@ export const BiteJoyCartDrawer: React.FC<BiteJoyCartDrawerProps> = ({
   onClose,
   onOrderSuccess,
   onRequireAuth,
-  isDarkMode = true
+  isDarkMode = false
 }) => {
   const { items, updateQuantity, removeFromCart, clearCart, subtotal, tax, total } = useCart();
   const { firebaseUser, profile } = useAuth();

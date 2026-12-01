@@ -20,7 +20,7 @@ interface FactoryBatchPortalProps {
   isDarkMode?: boolean;
 }
 
-export const FactoryBatchPortal: React.FC<FactoryBatchPortalProps> = ({ isDarkMode = true }) => {
+export const FactoryBatchPortal: React.FC<FactoryBatchPortalProps> = ({ isDarkMode = false }) => {
   const { profile } = useAuth();
   const [products, setProducts] = useState<MenuItem[]>([]);
   const [batches, setBatches] = useState<FactoryBatch[]>([]);

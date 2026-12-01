@@ -28,7 +28,7 @@ interface AdminDashboardProps {
   isDarkMode?: boolean;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isDarkMode = true }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isDarkMode = false }) => {
   const [activeTab, setActiveTab] = useState<'analytics' | 'orders' | 'inventory' | 'batches'>('analytics');
   const [products, setProducts] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);

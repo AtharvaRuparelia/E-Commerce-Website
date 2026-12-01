@@ -9,7 +9,7 @@ interface InvoiceModalProps {
   isDarkMode?: boolean;
 }
 
-export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, order, isDarkMode = true }) => {
+export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, order, isDarkMode = false }) => {
   if (!isOpen || !order) return null;
 
   const handlePrint = () => {

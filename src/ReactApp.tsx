@@ -37,31 +37,11 @@ export const ReactApp: React.FC = () => {
   const [studentOrders, setStudentOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Dark / Light Mode Theme State
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem('bpc_theme') !== 'light';
-  });
-
-  const toggleDarkMode = () => {
-    setIsDarkMode((prev) => {
-      const next = !prev;
-      localStorage.setItem('bpc_theme', next ? 'dark' : 'light');
-      if (next) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-      return next;
-    });
-  };
-
+  // Enforce Light Mode (remove any saved dark theme state)
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
+    localStorage.removeItem('bpc_theme');
+    document.documentElement.classList.remove('dark');
+  }, []);
 
   // Seed initial Yantra products if empty and listen to catalog updates
   useEffect(() => {
@@ -109,9 +89,7 @@ export const ReactApp: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen font-sans flex flex-col selection:bg-amber-500 selection:text-stone-950 transition-colors duration-300 ${
-      isDarkMode ? 'bg-[#120F0D] text-stone-100' : 'bg-amber-50/60 text-stone-900'
-    }`}>
+    <div className="min-h-screen font-sans flex flex-col selection:bg-amber-500 selection:text-stone-950 transition-colors duration-300 bg-amber-50/60 text-stone-900">
       {/* Top Application Header */}
       <CopperHeader
         activeView={currentView}
@@ -137,8 +115,7 @@ export const ReactApp: React.FC = () => {
           setAuthOpen(true);
         }}
         hasActiveOrder={Boolean(activeTrackingId)}
-        isDarkMode={isDarkMode}
-        onToggleDarkMode={toggleDarkMode}
+        isDarkMode={false}
       />
 
       {/* Main View Router Container */}
@@ -151,7 +128,7 @@ export const ReactApp: React.FC = () => {
             initialSection={selectedSection}
             initialPoojaSubCategory={selectedPoojaSubCategory}
             initialSearchQuery={headerSearch}
-            isDarkMode={isDarkMode}
+            isDarkMode={false}
           />
         )}
 
@@ -178,13 +155,13 @@ export const ReactApp: React.FC = () => {
           <OrderTrackingScreen
             orderId={activeTrackingId}
             onBackToMenu={() => setCurrentView('catalog')}
-            isDarkMode={isDarkMode}
+            isDarkMode={false}
           />
         )}
 
-        {currentView === 'factory-batch' && <FactoryBatchPortal isDarkMode={isDarkMode} />}
+        {currentView === 'factory-batch' && <FactoryBatchPortal isDarkMode={false} />}
 
-        {currentView === 'admin' && <AdminDashboard isDarkMode={isDarkMode} />}
+        {currentView === 'admin' && <AdminDashboard isDarkMode={false} />}
       </main>
 
       {/* Floating Action Buttons (AI Advisor + WhatsApp below) */}
@@ -226,7 +203,7 @@ export const ReactApp: React.FC = () => {
           setAuthMode('login');
           setAuthOpen(true);
         }}
-        isDarkMode={isDarkMode}
+        isDarkMode={false}
       />
 
       {/* Auth Modal */}
